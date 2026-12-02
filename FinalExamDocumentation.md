@@ -49,7 +49,7 @@ These are preliminary risk ratings. Reported defects have not all been independe
 
 ### Beta-Reported Bugs
 
-The five risks above correspond to these player reports in [BUGS.md](https://github.com/Eb-Ajisa/final/blob/main/BUGS.md):
+The five beta-reported bugs behind the initial quality assessment are listed in [BUGS.md](https://github.com/Eb-Ajisa/final/blob/main/BUGS.md):
 
 | Reported bug | What the player reported |
 |---|---|
