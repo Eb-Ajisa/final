@@ -19,7 +19,7 @@ import edu.towson.cosc442.halls7800.util.Rng;
  *   <li>Damage is rolled in the attack's range and scaled by the attacker's weakness.</li>
  *   <li>Physical damage is reduced by a roll from 0 to the defender's armor.</li>
  *   <li>Immune defenders take no damage. A shield absorbs what it can.</li>
- *   <li>If damage got through, the attack's on-hit effect may take hold.</li>
+ *   <li>If damage reached the defender's HP, the attack's on-hit effect may take hold.</li>
  * </ol>
  */
 public final class CombatResolver {
@@ -81,7 +81,7 @@ public final class CombatResolver {
         int dealt = defender.takeDamage(afterShield);
 
         EffectType inflicted = null;
-        if (damage > 0 && defender.isAlive() && attack.onHitEffect() != null
+        if (dealt > 0 && defender.isAlive() && attack.onHitEffect() != null
                 && rng.nextInt(100) < attack.onHitPercent()) {
             EffectManager.Outcome outcome = defender.applyEffect(attack.onHitEffect(),
                     attack.effectDuration(), attack.effectMagnitude());

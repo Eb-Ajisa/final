@@ -82,4 +82,19 @@ The initial full-project PIT run encountered repeated worker timeouts. The recor
 The Halls of 7800 successfully compiles and passes its existing automated tests, but the available testing evidence is insufficient to establish strong reliability. Improvements should prioritize core gameplay correctness, regression protection, test effectiveness, and maintainability.
 
 Final measurements will be compared with this baseline to evaluate the impact of the changes.
+
+# Task 4 Documentation
+
+I decided to go with PMD CPD (Duplicate Code Detection and code analysis)
+
+This tool finds repeated code among the entire project that are not generally checked. The way its being used is that its being added to Maven and is also connected to Quality_tool_cpd.md to continually inspect duplicated groups. 
+
+The value being added is that it saw similar targetting logic in our throwing and wand code. However they do have seperate ranges but for the most part it allows for me to understand what isnt needed or what could i use from other places in the code to make adding stuff easier. I am new to this tool so not sure how well I can integrate it it should get better use as more test and things are added or removed.
   
+
+
+# Fixes
+
+- Starting with Issue #2 lets go ahead and add test for missed attacks, hit chances, critical hits, armor and immunity, which will expand the text coverage for something major. By adding 6 test in this spot we get more coverage!
+
+- Issue #3 now im going to send the AI to analyze those spotbugs findings. it pointed out the CommandCodec, NullPointer and Fixed layouts so its going to try and fix that. The worst one is the NullPointer since it can break everything. After fixing the AI saw we still had 43 more warnings so we are going to pinpoint that 
