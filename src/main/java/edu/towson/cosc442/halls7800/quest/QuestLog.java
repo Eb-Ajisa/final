@@ -78,12 +78,13 @@ public class QuestLog {
     /**
      * @param pack the player's pack
      * @param kind a quest item kind
-     * @return how many of that item the pack holds
+     * @return how many individual items of that kind the pack holds, including items in stacks
      */
     public static int countQuestItems(Inventory pack, QuestItem.Kind kind) {
-        return (int) pack.ofType(QuestItem.class).stream()
+        return pack.ofType(QuestItem.class).stream()
                 .filter(q -> q.kind() == kind)
-                .count();
+                .mapToInt(QuestItem::quantity)
+                .sum();
     }
 
     /**
