@@ -103,7 +103,7 @@ public final class Traps {
             }
         }
         if (!options.isEmpty()) {
-            session.player().setPosition(rng.pick(options));
+            session.moveCreature(session.player(), rng.pick(options));
         }
     }
 

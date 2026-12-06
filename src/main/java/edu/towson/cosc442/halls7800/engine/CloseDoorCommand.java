@@ -56,7 +56,7 @@ public final class CloseDoorCommand implements Command {
             }
             target = candidates.get(0);
         }
-        if (session.monsterAt(target) != null) {
+        if (session.isOccupied(target)) {
             return CommandResult.rejected("Something is standing in the doorway.");
         }
         floor.setTerrain(target, Terrain.DOOR_CLOSED);

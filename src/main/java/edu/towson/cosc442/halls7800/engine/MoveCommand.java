@@ -59,7 +59,13 @@ public record MoveCommand(Direction direction) implements Command {
             return CommandResult.acted(cost, "You swap places with " + Companion.NAME + ".");
         }
         Npc npc = session.npcAt(target);
-        if (npc != null && !stumbled) {
+        if (npc != null) {
+            if (stumbled) {
+                return CommandResult.acted(cost, "You stumble about in confusion.");
+            }
+            if (!floor.canStep(from, actual, false)) {
+                return CommandResult.rejected("You can't reach " + npc.name() + " from here.");
+            }
             session.publish(new GameEvent(GameEvent.Type.TALKED, npc.name(), target, floor.depth()));
             return CommandResult.acted(cost, Conversations.talk(session, npc));
         }
