@@ -110,31 +110,43 @@ final class SymbolLegend {
         return new Entry(label, (g, x, y, s) -> TileRenderer.drawTerrain(g, terrain, x, y, s, 7, true));
     }
 
-    /**
-     * Draws the legend over the map area.
-     *
-     * @param g graphics context
-     * @param width area width
-     * @param height area height
-     */
-    static void draw(GraphicsContext g, double width, double height) {
+    /** Returns how many legend pages fit in the available map area. */
+    static int pageCount(double width, double height) {
+        int columns = columns(width);
+        int rows = Math.max(1, (int) ((height - 110) / 26));
+        int perPage = columns * rows;
+        return (ENTRIES.size() + perPage - 1) / perPage;
+    }
+
+    private static int columns(double width) {
+        return width >= 900 ? 3 : width >= 600 ? 2 : 1;
+    }
+
+    /** Draws one page of symbols over the map area. */
+    static void draw(GraphicsContext g, double width, double height, int page) {
         g.setFill(Color.web("#0b0b10", 0.95));
         g.fillRect(20, 20, width - 40, height - 40);
         g.setFill(Color.web("#f2c14e"));
         g.setFont(Font.font("Monospaced", FontWeight.BOLD, 15));
-        g.fillText("SYMBOLS   (Tab: controls, Esc: close)", 40, 48);
+        int columns = columns(width);
+        int rows = Math.max(1, (int) ((height - 110) / 26));
+        int perPage = columns * rows;
+        int pages = pageCount(width, height);
+        int currentPage = Math.max(0, Math.min(page, pages - 1));
+        g.fillText("SYMBOLS " + (currentPage + 1) + "/" + pages + "  [/] Tab Esc", 40, 48);
 
-        int columns = width >= 900 ? 3 : 2;
-        int perColumn = (ENTRIES.size() + columns - 1) / columns;
-        double rowHeight = Math.max(18, Math.min(34, (height - 110) / perColumn));
+        double rowHeight = 26;
         double icon = rowHeight - 3;
         double columnWidth = (width - 80) / columns;
-        Font labelFont = Font.font("Monospaced", Math.max(10, Math.min(13, rowHeight * 0.45)));
-        Font headingFont = Font.font("Monospaced", FontWeight.BOLD, Math.max(10, Math.min(13, rowHeight * 0.45)));
-        for (int i = 0; i < ENTRIES.size(); i++) {
+        Font labelFont = Font.font("Monospaced", 11);
+        Font headingFont = Font.font("Monospaced", FontWeight.BOLD, 11);
+        int first = currentPage * perPage;
+        int end = Math.min(first + perPage, ENTRIES.size());
+        for (int i = first; i < end; i++) {
             Entry entry = ENTRIES.get(i);
-            double x = 40 + (i / perColumn) * columnWidth;
-            double y = 64 + (i % perColumn) * rowHeight;
+            int onPage = i - first;
+            double x = 40 + (onPage / rows) * columnWidth;
+            double y = 64 + (onPage % rows) * rowHeight;
             if (entry.painter() == null) {
                 g.setFill(Color.web("#f2c14e"));
                 g.setFont(headingFont);
@@ -148,6 +160,6 @@ final class SymbolLegend {
         }
         g.setFill(Color.web("#a8a4b8"));
         g.setFont(Font.font("Monospaced", 12));
-        g.fillText("Dimmed, bluish areas are places you remember but cannot see right now.", 40, height - 32);
+        g.fillText("Dim tiles = remembered, not visible", 40, height - 32);
     }
 }

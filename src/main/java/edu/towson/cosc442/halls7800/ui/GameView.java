@@ -97,6 +97,7 @@ public class GameView extends BorderPane implements Screen {
     private boolean showHelp;
     private boolean showSymbols;
     private boolean showJournal;
+    private int helpPage;
     private Position lookCursor;
     private boolean shopSelling;
 
@@ -243,8 +244,16 @@ public class GameView extends BorderPane implements Screen {
             case U -> pending = ItemAction.USE;
             case R -> pending = ItemAction.DROP;
             case T -> pending = ItemAction.THROW;
-            case F1 -> showHelp = !showHelp;
-            case TAB -> showSymbols = showHelp ? !showSymbols : showSymbols;
+            case F1 -> {
+                showHelp = !showHelp;
+                helpPage = 0;
+            }
+            case TAB -> {
+                if (showHelp) {
+                    showSymbols = !showSymbols;
+                    helpPage = 0;
+                }
+            }
             case J -> showJournal = !showJournal;
             case M -> audio.toggleMusic();
             case N -> audio.toggleSoundEffects();
@@ -276,11 +285,20 @@ public class GameView extends BorderPane implements Screen {
 
     @Override
     public void keyTyped(String character) {
-        if (session.isShopOpen() || session.phase() != GamePhase.PLAYING) {
+        if (session.isShopOpen() || session.phase() != GamePhase.PLAYING
+                || lookCursor != null || !session.player().perkChoices().isEmpty()) {
             return;
         }
         if ("?".equals(character)) {
             showHelp = !showHelp;
+            helpPage = 0;
+            refresh();
+            return;
+        }
+        if (showHelp && ("[".equals(character) || "]".equals(character))) {
+            int pages = showSymbols ? SymbolLegend.pageCount(canvas.getWidth(), canvas.getHeight())
+                    : helpPages(canvas.getWidth(), canvas.getHeight()).size();
+            helpPage = Math.max(0, Math.min(pages - 1, helpPage + ("[".equals(character) ? -1 : 1)));
             refresh();
             return;
         }
@@ -492,11 +510,31 @@ public class GameView extends BorderPane implements Screen {
 
     private void drawHelp(GraphicsContext g, double width, double height) {
         if (showSymbols) {
-            SymbolLegend.draw(g, width, height);
+            SymbolLegend.draw(g, width, height, helpPage);
         } else {
-            drawPanel(g, width, height, "CONTROLS   (Tab: symbols, Esc: close)",
-                    List.of(InputMapper.CONTROLS.split("\n")));
+            List<List<String>> pages = helpPages(width, height);
+            helpPage = Math.min(helpPage, pages.size() - 1);
+            drawPanel(g, width, height, "CONTROLS " + (helpPage + 1) + "/" + pages.size() + "  [/] Tab Esc",
+                    pages.get(helpPage));
         }
+    }
+
+    static List<List<String>> helpPages(double width, double height) {
+        int maxChars = Math.max(18, (int) ((width - 80) / 8));
+        int rows = Math.max(1, (int) ((height - 120) / 19));
+        List<String> lines = new ArrayList<>();
+        for (String line : InputMapper.CONTROLS.split("\n", -1)) {
+            if (line.isEmpty()) {
+                lines.add("");
+            } else {
+                lines.addAll(TitleScreen.wrap(line, maxChars));
+            }
+        }
+        List<List<String>> pages = new ArrayList<>();
+        for (int start = 0; start < lines.size(); start += rows) {
+            pages.add(List.copyOf(lines.subList(start, Math.min(start + rows, lines.size()))));
+        }
+        return pages;
     }
 
     private void drawJournal(GraphicsContext g, double width, double height) {

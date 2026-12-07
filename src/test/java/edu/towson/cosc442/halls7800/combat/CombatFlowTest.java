@@ -1,6 +1,7 @@
 package edu.towson.cosc442.halls7800.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,6 +15,21 @@ import edu.towson.cosc442.halls7800.world.Position;
 import org.junit.jupiter.api.Test;
 
 class CombatFlowTest {
+
+    @Test
+    void missedMeleeAttackIsReturnedAndReported() {
+        GameSession game = new GameSession(9L,
+                new FixedFloorSource().add("Room", "#####", "#@..#", "#####"), "Tester");
+        Monster rat = new Monster(MonsterType.GIANT_RAT, new Position(2, 1), false);
+        game.addMonster(rat);
+        game.setRng(RandomStream.COMBAT, new ScriptedRng(99));
+
+        AttackResult result = Combat.attack(game, game.player(), rat, false);
+
+        assertFalse(result.hit());
+        assertEquals(MonsterType.GIANT_RAT.maxHp(), rat.hp());
+        assertTrue(game.messages().lastText().contains("miss"));
+    }
 
     @Test
     void attacksWakeTheMonsterAndRecordItsDefeat() {

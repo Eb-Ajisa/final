@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class GameViewOverlayTest {
 
     @Test
-    void movementStillWorksWhileReadingHelpAndJournal() throws Exception {
+    void overlaysAndExamineHandleInputCorrectly() throws Exception {
         CompletableFuture<Void> finished = new CompletableFuture<>();
         Platform.startup(() -> {
             AudioPlayer audio = null;
@@ -23,7 +23,7 @@ class GameViewOverlayTest {
                 GameSession game = new GameSession(7L,
                         new FixedFloorSource().add("Hub", "#######", "#@....#", "#######"), "Tester");
                 audio = new AudioPlayer();
-                GameView view = new GameView(game, new GameView.Listener() {
+                GameView.Listener listener = new GameView.Listener() {
                     @Override
                     public void quitToTitle(GameSession session) {
                     }
@@ -31,7 +31,8 @@ class GameViewOverlayTest {
                     @Override
                     public void runFinished(GameSession session) {
                     }
-                }, audio);
+                };
+                GameView view = new GameView(game, listener, audio);
 
                 view.keyPressed(KeyCode.F1);
                 view.keyPressed(KeyCode.RIGHT);
@@ -43,6 +44,20 @@ class GameViewOverlayTest {
                 view.keyPressed(KeyCode.RIGHT);
                 assertEquals(new Position(3, 1), game.player().position());
                 assertEquals(2, game.turn());
+
+                GameSession stairs = new GameSession(8L, new FixedFloorSource()
+                        .add("Hub", "#####", "#@>.#", "#####")
+                        .add("Below", "#####", "#<..#", "#####"), "Tester");
+                GameView stairView = new GameView(stairs, listener, audio);
+                stairView.keyPressed(KeyCode.RIGHT);
+                stairView.keyPressed(KeyCode.L);
+                stairView.keyTyped(">");
+                assertEquals(0, stairs.depth());
+                assertEquals(1, stairs.turn());
+
+                stairView.keyPressed(KeyCode.ESCAPE);
+                stairView.keyTyped(">");
+                assertEquals(1, stairs.depth());
                 finished.complete(null);
             } catch (Throwable error) {
                 finished.completeExceptionally(error);
