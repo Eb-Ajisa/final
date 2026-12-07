@@ -125,6 +125,17 @@ public class Inventory {
     }
 
     /**
+     * Finds the slot holding an item, including an item that merged into an existing stack.
+     *
+     * @param item the item that was added
+     * @return its stack's slot index, or -1 if no matching stack is in the pack
+     */
+    public int indexOfStack(Item item) {
+        Item stack = findStackFor(item);
+        return items.indexOf(stack != null ? stack : item);
+    }
+
+    /**
      * @param item an item
      * @return {@code true} if it is in the pack
      */

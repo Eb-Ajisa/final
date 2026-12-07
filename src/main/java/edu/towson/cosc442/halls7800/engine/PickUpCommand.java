@@ -40,7 +40,7 @@ public final class PickUpCommand implements Command {
         session.contents().removeItem(here, item);
         player.inventory().add(item);
         session.signal(GameEvent.Type.ITEM_PICKED_UP, here);
-        int slot = player.inventory().indexOf(item);
+        int slot = player.inventory().indexOfStack(item);
         String letter = slot >= 0 ? String.valueOf(Inventory.letterFor(slot)) : "?";
         return CommandResult.acted(player.actionCost(), "You pick up " + description + " (" + letter + ").");
     }
