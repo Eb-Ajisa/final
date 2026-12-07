@@ -121,3 +121,29 @@ The value being added is that it saw similar targetting logic in our throwing an
 - The main focal point of this section will be to add test where deemed recommended, which also fufills #issue 1
 
 - I am now running a FINAL full code review
+
+- AI found a butlload of issues, will analyze them
+
+- issue 16 and 15 will be dealt with together, they deal with the flooring and victory scoring. Will add test to check these bugs after the refactoring of the code. these two issues mainly dealt with adding test but issue 15 I added the speed points before applying the multiplyer
+
+- Issue #17 ill skip over this because i dont see a problem with a player being able to move while reading
+
+- Issue 14 seems like a fair quality of life update but for now doesnt seem necessary will skip
+
+- Issue 18 is major, apparently if saving fails when returning to home page the progress is lost forever, Ill add something to prevent that
+
+- Issue #19 is simple, just shows a ? when having a stack so its a quality of life issue
+
+# Easter Egg
+
+- the easter egg added is that if anyone types the name Josh, Tiger, Software or quality you permantly lose 50% of your hp for the run and a message appears called "Suffering Mode activate." I added this to mimic the suffering from the entire semester!. I will add this through a new issue, issue #20
+
+# One last overview
+
+- the goal isnt to add test just because coverage is low but only when its meaningfull so I am doing a full review to find where test would be reasonable. 
+
+- I forgot to solve the CPD findings which are the 7 duplicate code groups, apparently only one loks good to refactor which is ThrowCommand and WandZappers logic while everything else is small adds so I am going to combine the logic and add test 
+
+# After all the review here is the final coverage
+
+- I now have
