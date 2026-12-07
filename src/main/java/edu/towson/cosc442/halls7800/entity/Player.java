@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -74,6 +75,8 @@ public class Player extends Creature {
     private int kills;
     private int turnsSinceRegen;
     private int hungerTicks;
+    private final boolean sufferingMode;
+    private int normalMaxHp = STARTING_HP;
 
     /**
      * @param name the adventurer's name
@@ -81,6 +84,13 @@ public class Player extends Creature {
      */
     public Player(String name, Position position) {
         super(name, position, STARTING_HP);
+        sufferingMode = switch (name.trim().toLowerCase(Locale.ROOT)) {
+            case "josh", "tiger", "software", "quality" -> true;
+            default -> false;
+        };
+        if (sufferingMode) {
+            super.setMaxHp(STARTING_HP / 2);
+        }
         setBaseAccuracy(BASE_ACCURACY);
         setBaseEvasion(BASE_EVASION);
         setBaseArmor(0);
@@ -89,6 +99,21 @@ public class Player extends Creature {
     @Override
     public boolean isPlayer() {
         return true;
+    }
+
+    /** @return whether the player-name Easter egg halves maximum HP */
+    public boolean sufferingMode() {
+        return sufferingMode;
+    }
+
+    /**
+     * Applies a maximum-HP bonus or penalty, keeping Suffering Mode at half the normal maximum.
+     *
+     * @param amount change to normal maximum HP
+     */
+    public void changeMaxHp(int amount) {
+        normalMaxHp += amount;
+        super.setMaxHp(sufferingMode ? Math.max(1, normalMaxHp / 2) : normalMaxHp);
     }
 
     // ----- combat -----
@@ -343,7 +368,7 @@ public class Player extends Creature {
         int target = Experience.levelFor(experience);
         while (level < target) {
             level++;
-            setMaxHp(maxHp() + Experience.HP_PER_LEVEL);
+            changeMaxHp(Experience.HP_PER_LEVEL);
             heal(Experience.HP_PER_LEVEL);
             messages.add("Welcome to level " + level + "! You feel more capable.");
             if (Experience.grantsPerk(level)) {
@@ -385,7 +410,7 @@ public class Player extends Creature {
         }
         perks.add(perk);
         if (perk == Perk.TOUGHNESS) {
-            setMaxHp(maxHp() + 10);
+            changeMaxHp(10);
             heal(10);
         }
         pendingPerks--;

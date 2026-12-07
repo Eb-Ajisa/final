@@ -139,7 +139,7 @@ public record UseItemCommand(int slot) implements Command {
                 yield "You feel much better.";
             }
             case VITALITY -> {
-                player.setMaxHp(player.maxHp() + 5);
+                player.changeMaxHp(5);
                 player.heal(player.maxHp());
                 yield "You feel vigorous! Your maximum health rises.";
             }

@@ -111,7 +111,7 @@ public class GameSession {
         giveStartingKit();
         quests.get(Quest.Id.DIPLOMA).start();
         if (difficulty.bonusHp() != 0) {
-            player.setMaxHp(player.maxHp() + difficulty.bonusHp());
+            player.changeMaxHp(difficulty.bonusHp());
             player.heal(player.maxHp());
         }
         for (int i = 0; i < difficulty.extraHealingPotions(); i++) {
@@ -121,6 +121,9 @@ public class GameSession {
         scheduleMonstersOnCurrentFloor();
         refreshVisibility();
         message(floorSource.welcomeMessage());
+        if (player.sufferingMode()) {
+            message("Suffering mode acrivate");
+        }
     }
 
     /**
