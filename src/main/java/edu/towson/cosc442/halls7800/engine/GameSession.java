@@ -28,6 +28,7 @@ import edu.towson.cosc442.halls7800.util.SeedDeriver;
 import edu.towson.cosc442.halls7800.world.FieldOfView;
 import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.FloorView;
+import edu.towson.cosc442.halls7800.world.Pathfinder;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
 import java.util.ArrayList;
@@ -304,6 +305,10 @@ public class GameSession {
      * @param to destination; legality is the caller's responsibility
      */
     public void moveCreature(Creature creature, Position to) {
+        moveCreature(creature, to, true);
+    }
+
+    private void moveCreature(Creature creature, Position to, boolean passiveSearch) {
         creature.setPosition(to);
         Hazards.enter(this, creature, to);
         Terrain terrain = floor.terrainAt(to);
@@ -320,7 +325,7 @@ public class GameSession {
             Trap trap = contents().trapAt(to);
             if (trap != null) {
                 Traps.trigger(this, trap);
-            } else {
+            } else if (passiveSearch) {
                 Traps.passiveSearch(this);
             }
         }
@@ -639,11 +644,12 @@ public class GameSession {
         }
         boolean descending = targetDepth > floor.depth();
         Floor target = obtainFloor(targetDepth);
+        Position stairs = descending || target.exit() == null ? target.entrance() : target.exit();
+        Position arrival = findArrival(target, contentsOf(targetDepth), stairs);
         scheduler.clearExcept(player);
         floor = target;
-        Position arrival = descending || target.exit() == null ? target.entrance() : target.exit();
-        player.setPosition(arrival);
         scheduleMonstersOnCurrentFloor();
+        moveCreature(player, arrival, false);
         if (companionResting && targetDepth == GameRules.HUB_DEPTH) {
             companionResting = false;
             companion = new Companion(arrival);
@@ -658,6 +664,23 @@ public class GameSession {
         String verb = descending ? "descend to" : "climb back up to";
         message("You " + verb + " " + target.name() + ".");
         publish(new GameEvent(GameEvent.Type.FLOOR_CHANGED, null, arrival, targetDepth));
+    }
+
+    private static Position findArrival(Floor target, FloorContents contents, Position stairs) {
+        if (isFreeArrival(target, contents, stairs)) {
+            return stairs;
+        }
+        for (Position p : Pathfinder.reachableFrom(target, stairs, false)) {
+            if (isFreeArrival(target, contents, p)) {
+                return p;
+            }
+        }
+        throw new IllegalStateException("No free arrival tile on " + target.name());
+    }
+
+    private static boolean isFreeArrival(Floor target, FloorContents contents, Position p) {
+        return target.isPassable(p) && contents.monsterAt(p) == null && contents.npcAt(p) == null
+                && contents.trapAt(p) == null;
     }
 
     /**

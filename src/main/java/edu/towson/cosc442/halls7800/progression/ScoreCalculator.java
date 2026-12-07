@@ -52,11 +52,10 @@ public final class ScoreCalculator {
                 + stats.goldCollected()
                 + BOSS_POINTS * stats.bossesDefeated()
                 + QUEST_POINTS * completedSideQuests(session);
-        int score = base * session.difficulty().scorePercent() / 100;
         if (session.phase() == GamePhase.VICTORY) {
-            score += VICTORY_POINTS + Math.max(0, MAX_SPEED_BONUS - session.turn() / 2);
+            base += VICTORY_POINTS + Math.max(0, MAX_SPEED_BONUS - session.turn() / 2);
         }
-        return score;
+        return base * session.difficulty().scorePercent() / 100;
     }
 
     private static int completedSideQuests(GameSession session) {

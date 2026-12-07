@@ -98,3 +98,26 @@ The value being added is that it saw similar targetting logic in our throwing an
 - Starting with Issue #2 lets go ahead and add test for missed attacks, hit chances, critical hits, armor and immunity, which will expand the text coverage for something major. By adding 6 test in this spot we get more coverage!
 
 - Issue #3 now im going to send the AI to analyze those spotbugs findings. it pointed out the CommandCodec, NullPointer and Fixed layouts so its going to try and fix that. The worst one is the NullPointer since it can break everything. After fixing the AI saw we still had 43 more warnings so we are going to pinpoint that 
+
+- Issue #8 After review CombatResolver. In this code we see that poison gets applied on the original hit even if the shield absorbs the damage. In order to test this, new test were added to understand how the sield is suppose to react after poison, and the gameplay code was changed to work. the code change to CombatResolver wasn't much just a small change that would allow tis logic to work
+
+- Issue #5 the shop takes gold and removes the item before checking if it is acceptable, so to avoid this i will do the check first before any transfer occurs. Therefore i fixed that specific bug by simply putting the check before and then added test concerning it
+
+- issue #6 the cause is the stairs check blocks descent while a guardian lives however a trapdoor can still send players down which is not correct use case. To fix this we will not alow trap door descent while guardian lives and adding the necessary test to cover this
+
+- Issue #7 Questlog has the issue here, it counts the inventory stacks however 3 pages merge into one stack resulting in one qeust page. The change is simple and its that I change the count to add the quantity in the stack. 
+
+- Issue #4 apparently a snare stuns players it does indeed use the turn but the Gamesession doesnt recognize it, so i am going to fix that part of the code and add test.
+
+- Issue #1 was mainly about coverage requirement but throughout all these issues it ahs been gradually getting better So I will close that
+
+- Issue #9 Throwing potions need some backtesting and some enchancing, to do so ill add some test so that after the potion shatters, I should be able to see the status effect take place. It will be a decent amount of Code to add.
+
+
+# Second Review
+
+- My AI searched throughout the code and found some issues labeled in git issues #11-13, ill review and confirm if it should be fixed
+
+- The main focal point of this section will be to add test where deemed recommended, which also fufills #issue 1
+
+- I am now running a FINAL full code review
