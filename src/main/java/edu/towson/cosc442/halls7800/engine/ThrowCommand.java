@@ -35,7 +35,7 @@ public record ThrowCommand(int slot) implements Command {
         if (!(item instanceof ThrownWeapon) && !(item instanceof Potion)) {
             return CommandResult.rejected("That isn't made for throwing.");
         }
-        Monster target = nearestTarget(session);
+        Monster target = Targeting.nearestVisibleMonster(session, ThrownWeapon.RANGE);
         if (target == null) {
             return CommandResult.rejected("There is nothing in range to throw at.");
         }
@@ -86,24 +86,5 @@ public record ThrowCommand(int slot) implements Command {
                 session.message("It was a potion of " + potion.kind().displayName() + "!");
             }
         }
-    }
-
-    /**
-     * @param session the game
-     * @return the closest visible monster within throwing range with a clear line, or {@code null}
-     */
-    static Monster nearestTarget(GameSession session) {
-        Position from = session.player().position();
-        Monster best = null;
-        int bestDistance = Integer.MAX_VALUE;
-        for (Monster m : session.monsters()) {
-            int d = from.distanceTo(m.position());
-            if (d <= ThrownWeapon.RANGE && d < bestDistance && session.currentFloor().isVisible(m.position())
-                    && LineOfSight.isClear(session.floor(), from, m.position())) {
-                best = m;
-                bestDistance = d;
-            }
-        }
-        return best;
     }
 }

@@ -29,4 +29,10 @@ The scan identified a specific change-impact risk that the previous metrics did 
 
 The report also supplies a repeatable starting measurement: seven groups at 50 tokens. Re-run CPD after changes and review the affected fragments. A lower group count alone is not proof of improved quality, because some duplication is intentional and moving code can change the count without improving behavior. No refactor is justified solely by a CPD match.
 
+## Follow-up: shared targeting logic
+
+The two matching groups in `ThrowCommand` and `WandZapper` represented the same target-selection rule. I moved that rule into `Targeting.nearestVisibleMonster` while keeping each action's range: 7 tiles for thrown items and 8 for wands. A focused test checks the difference at the range boundary. The full JUnit suite passed with 67 tests, and CPD at the same 50-token threshold decreased from **7 groups to 5** (80 to 64 summed match lines). See [issue #21](https://github.com/Eb-Ajisa/final/issues/21).
+
+The five remaining groups are short similarities in item classes, inventory checks, and screen drawing. I left them as they are because combining those separate behaviors would add complexity without a clear quality benefit.
+
 Sources: [Apache Maven PMD Plugin](https://maven.apache.org/plugins/maven-pmd-plugin/) and [CPD goal configuration](https://maven.apache.org/plugins/maven-pmd-plugin/cpd-mojo.html).
