@@ -20,10 +20,10 @@ jobs:
           cache: maven
 
       - name: Run JUnit regression tests
-        run: ./mvnw -B clean test
+        run: xvfb-run -a ./mvnw -B clean test
 
       - name: Run PIT mutation testing
-        run: ./mvnw -B org.pitest:pitest-maven:mutationCoverage
+        run: xvfb-run -a ./mvnw -B org.pitest:pitest-maven:mutationCoverage
 
       - name: Analyze duplicate code
         run: ./mvnw -B pmd:cpd

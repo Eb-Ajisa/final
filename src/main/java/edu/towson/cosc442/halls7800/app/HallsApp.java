@@ -37,7 +37,7 @@ import javafx.stage.Stage;
  */
 public class HallsApp extends Application implements TitleScreen.Actions, GameView.Listener {
 
-    private final SaveStore store = SaveStore.standard();
+    private final SaveStore store;
     private final AudioPlayer audio = new AudioPlayer();
     private Stage stage;
     private Scene scene;
@@ -46,6 +46,14 @@ public class HallsApp extends Application implements TitleScreen.Actions, GameVi
     private String seedArgument;
     private String playerName = GameFactory.DEFAULT_PLAYER_NAME;
     private Difficulty difficulty = Difficulty.UNDERGRADUATE;
+
+    public HallsApp() {
+        this(SaveStore.standard());
+    }
+
+    HallsApp(SaveStore store) {
+        this.store = store;
+    }
 
     @Override
     public void start(Stage primaryStage) {
@@ -67,7 +75,11 @@ public class HallsApp extends Application implements TitleScreen.Actions, GameVi
         stage.setScene(scene);
         stage.setMinWidth(640);
         stage.setMinHeight(480);
-        stage.setOnCloseRequest(e -> saveIfInProgress());
+        stage.setOnCloseRequest(e -> {
+            if (!saveIfInProgress()) {
+                e.consume();
+            }
+        });
         stage.show();
     }
 
@@ -111,13 +123,12 @@ public class HallsApp extends Application implements TitleScreen.Actions, GameVi
 
     @Override
     public void quitToTitle(GameSession session) {
-        recordAchievements(session);
-        String notice = session.isTutorial() ? null : "Game saved. Choose Continue to pick up where you left off.";
-        if (!session.isTutorial()) {
-            notice = save(session) ? notice : "Could not save the game.";
+        if (!session.isTutorial() && !saveInProgress(session)) {
+            return;
         }
+        recordAchievements(session);
         current = null;
-        showTitle(0, notice);
+        showTitle(0, session.isTutorial() ? null : "Game saved. Choose Continue to pick up where you left off.");
     }
 
     @Override
@@ -200,13 +211,27 @@ public class HallsApp extends Application implements TitleScreen.Actions, GameVi
         }
     }
 
-    private void saveIfInProgress() {
+    private boolean saveIfInProgress() {
         if (current != null && !current.isTutorial() && current.phase() == GamePhase.PLAYING) {
-            save(current);
+            if (!saveInProgress(current)) {
+                return false;
+            }
         }
         if (current != null) {
             recordAchievements(current);
         }
+        return true;
+    }
+
+    boolean saveInProgress(GameSession session) {
+        if (save(session)) {
+            return true;
+        }
+        session.message("Could not save the game. Check the save location and try again.");
+        if (screen instanceof GameView view) {
+            view.refresh();
+        }
+        return false;
     }
 
     private boolean save(GameSession session) {
